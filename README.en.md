@@ -145,6 +145,7 @@ Requires Python 3.11 or newer.
 git clone https://github.com/Chere3/cuadra.git
 cd cuadra
 python3 -m pip install -r requirements-dev.txt   # incluye requirements.txt
+mkdir -p data/exports staging statements/inbox
 
 # Optional, only for scanned PDFs or photos:
 # brew install tesseract tesseract-lang      (macOS)
@@ -159,6 +160,27 @@ PYTHONPATH=src python3 -m pytest tests -q --deselect tests/test_ocr.py --deselec
 
 The two deselected tests need tesseract. `accounts.yml` and `merchant_rules.yml` are
 gitignored because they describe your accounts; when missing, the `.example.yml` files are used.
+
+### Installed `cuadra` command
+
+As an alternative to `./scripts/finance`, from the freshly cloned checkout:
+
+```bash
+python3 -m pip install -e .
+# To run the tests: python3 -m pip install -e '.[dev]'
+mkdir -p data/exports staging statements/inbox
+export FINANCE_ROOT="$PWD"  # checkout root, containing config/ and schemas/
+cuadra --help
+cuadra ingest fixtures/sanitized --period 2026-06  # demo using fictional data
+```
+
+This is a local install (no PyPI release required). Keep the checkout, configuration,
+and schemas: the package installs the Python code only. A non-editable installation
+requires `FINANCE_ROOT`; an editable installation can discover its checkout root when unset.
+Relative input filenames are resolved from the current working directory, not
+`FINANCE_ROOT`, so use an absolute input path when running from elsewhere.
+For your own files, put them in `statements/inbox` and run `cuadra ingest statements/inbox --period YYYY-MM`.
+The `./scripts/finance` wrapper and installation with `requirements.txt` remain available.
 
 ## Monthly workflow
 

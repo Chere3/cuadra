@@ -5,18 +5,23 @@ import os
 import functools
 import yaml
 
+class FinanceRootError(RuntimeError):
+    """No hay raíz de datos configurada ni un checkout reconocible."""
+
+
 def project_root() -> str:
     env = os.environ.get("FINANCE_ROOT")
     if env:
         return os.path.abspath(env)
-    # raíz = carpeta que contiene 'config/' subiendo desde este archivo
-    d = os.path.dirname(os.path.abspath(__file__))
-    for _ in range(6):
-        if os.path.isdir(os.path.join(d, "config")) and os.path.isdir(os.path.join(d, "src")):
-            return d
-        d = os.path.dirname(d)
-    # fallback: dos niveles arriba de src/finance
-    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    # Solo autodetecta un checkout cuyo src/finance contiene este archivo.
+    # Un wheel en un venv dentro del checkout no debe elegir esa raíz por accidente.
+    source = os.path.abspath(__file__)
+    root = os.path.dirname(os.path.dirname(os.path.dirname(source)))
+    if (source == os.path.join(root, "src", "finance", "config.py")
+            and os.path.isdir(os.path.join(root, "config"))):
+        return root
+    # Una instalación no editable puede vivir en site-packages. No escribir datos allí.
+    raise FinanceRootError("Configura FINANCE_ROOT con la raíz de cuadra (config/ y schemas/).")
 
 
 def path(*parts) -> str:
