@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cuadra"
+dynamic = ["version", "dependencies"]
+description = "Ingestión local y conciliación de estados de cuenta bancarios"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "reportlab>=4,<5"]
+
+[project.scripts]
+cuadra = "finance.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "finance.__version__"}
+dependencies = {file = ["requirements.txt"]}

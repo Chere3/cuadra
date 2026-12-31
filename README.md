@@ -152,6 +152,7 @@ Requiere Python 3.11 o más reciente.
 git clone https://github.com/Chere3/cuadra.git
 cd cuadra
 python3 -m pip install -r requirements-dev.txt   # incluye requirements.txt
+mkdir -p data/exports staging statements/inbox
 
 # Opcional, solo para PDFs escaneados o fotos:
 # brew install tesseract tesseract-lang      (macOS)
@@ -167,6 +168,28 @@ PYTHONPATH=src python3 -m pytest tests -q --deselect tests/test_ocr.py --deselec
 
 Los dos tests deseleccionados necesitan tesseract. `accounts.yml` y `merchant_rules.yml` están
 en `.gitignore` porque describen tus cuentas; si no existen, el sistema usa los `.example.yml`.
+
+### Comando instalado `cuadra`
+
+Como alternativa a `./scripts/finance`, desde el checkout recién clonado:
+
+```bash
+python3 -m pip install -e .
+# Para ejecutar los tests: python3 -m pip install -e '.[dev]'
+mkdir -p data/exports staging statements/inbox
+export FINANCE_ROOT="$PWD"  # raíz del checkout, con config/ y schemas/
+cuadra --help
+cuadra ingest fixtures/sanitized --period 2026-06  # demo con datos ficticios
+```
+
+La instalación es local (no requiere una publicación en PyPI). El checkout y sus
+archivos de configuración y esquemas siguen siendo necesarios: el paquete solo instala
+el código. En una instalación no editable, `FINANCE_ROOT` es obligatorio; en una instalación
+editable, cuadra puede detectar la raíz de su propio checkout si no está definida.
+Las rutas relativas de archivos de entrada se resuelven desde el directorio de trabajo,
+no desde `FINANCE_ROOT`; usa una ruta absoluta si ejecutas desde otro sitio.
+Para tus archivos, colócalos en `statements/inbox` y usa `cuadra ingest statements/inbox --period YYYY-MM`.
+El wrapper `./scripts/finance` y la instalación con `requirements.txt` siguen disponibles.
 
 ## Uso mensual
 

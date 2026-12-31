@@ -24,7 +24,7 @@ import glob
 import argparse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from finance import services as S  # noqa: E402
+from finance import services as S, config  # noqa: E402
 
 
 def _paths(arg):
@@ -46,7 +46,7 @@ def cmd_ingest(a):
     print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
     print(f"\nVista previa: {res['run_dir']}/preview.md")
     if dry:
-        print(f"Para incorporar: finance commit {res['run_id']}   (o re-corre con --commit)")
+        print(f"Para incorporar: {_command_name()} commit {res['run_id']}   (o re-corre con --commit)")
     return 0
 
 
@@ -165,8 +165,12 @@ def cmd_doctor(a):
     return 0 if res["ok"] else 1
 
 
+def _command_name():
+    return "cuadra" if os.path.splitext(os.path.basename(sys.argv[0]))[0] == "cuadra" else "finance"
+
+
 def build_parser():
-    p = argparse.ArgumentParser(prog="finance", description="Ingestión de estados de cuenta (canónico + Excel)")
+    p = argparse.ArgumentParser(prog=_command_name(), description="Ingestión de estados de cuenta (canónico + Excel)")
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("ingest"); g.add_argument("path"); g.add_argument("--period")
     g.add_argument("--commit", action="store_true", help="incorpora en vivo (por defecto: dry-run)")
@@ -193,7 +197,11 @@ def build_parser():
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
-    return args.fn(args)
+    try:
+        return args.fn(args)
+    except config.FinanceRootError as e:
+        print(str(e), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
